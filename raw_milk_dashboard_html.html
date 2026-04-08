@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raw Milk Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; margin:0; background:#f5f7fa; }
+header { background:#1e88e5; color:white; padding:15px; text-align:center; }
+nav { display:flex; justify-content:center; gap:10px; margin:10px; }
+button { padding:10px 15px; border:none; border-radius:8px; cursor:pointer; }
+.container { padding:15px; }
+.card { background:white; padding:15px; border-radius:12px; margin-bottom:15px; }
+input { margin:5px; padding:8px; }
+table { width:100%; border-collapse:collapse; }
+th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+<h2>ระบบรายงานน้ำนมดิบ</h2>
+</header>
+
+<nav>
+<button onclick="showPage('form')">เพิ่มข้อมูล</button>
+<button onclick="showPage('report')">รายงาน</button>
+</nav>
+
+<div id="form" class="container">
+<div class="card">
+<h3>บันทึกข้อมูล</h3>
+<input type="date" id="date">
+<input type="number" id="volume" placeholder="ปริมาณ (กก.)">
+<input type="number" id="fat" placeholder="%ไขมัน">
+<input type="number" id="protein" placeholder="%โปรตีน">
+<input type="number" id="ph" placeholder="pH">
+<br>
+<button onclick="addData()">เพิ่มข้อมูล</button>
+</div>
+</div>
+
+<div id="report" class="container" style="display:none">
+<div class="card">
+<h3>ตารางข้อมูล</h3>
+<table>
+<thead>
+<tr>
+<th>วันที่</th><th>ปริมาณ</th><th>%ไขมัน</th><th>%โปรตีน</th><th>pH</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>กราฟปริมาณน้ำนม</h3>
+<canvas id="chart"></canvas>
+</div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('milkData')) || [];
+
+function showPage(page){
+document.getElementById('form').style.display = page==='form'?'block':'none';
+document.getElementById('report').style.display = page==='report'?'block':'none';
+render();
+}
+
+function addData(){
+const entry = {
+date: document.getElementById('date').value,
+volume: document.getElementById('volume').value,
+fat: document.getElementById('fat').value,
+protein: document.getElementById('protein').value,
+ph: document.getElementById('ph').value
+};
+
+if(!entry.date) return alert('กรุณาใส่วันที่');
+
+data.push(entry);
+localStorage.setItem('milkData', JSON.stringify(data));
+alert('บันทึกเรียบร้อย');
+render();
+}
+
+function render(){
+const tbody = document.getElementById('tableBody');
+tbody.innerHTML='';
+data.forEach(d=>{
+tbody.innerHTML += `<tr>
+<td>${d.date}</td>
+<td>${d.volume}</td>
+<td>${d.fat}</td>
+<td>${d.protein}</td>
+<td>${d.ph}</td>
+</tr>`;
+});
+
+const labels = data.map(d=>d.date);
+const volumes = data.map(d=>d.volume);
+
+if(window.chart) window.chart.destroy();
+window.chart = new Chart(document.getElementById('chart'),{
+type:'line',
+data:{ labels:labels, datasets:[{ label:'ปริมาณน้ำนม', data:volumes }] }
+});
+}
+
+render();
+</script>
+</body>
+</html>
